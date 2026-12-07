@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -22,6 +23,20 @@ public class ChargingWindowService {
     private static final int INTERVALS_IN_HOUR = 2;
 
     public ChargingWindowResponse calculateBestChargingWindow(int hours) {
+        List<ChargingWindowResponse> allChargingWindows = calculateAllChargingWindows(hours);
+
+        ChargingWindowResponse bestChargingWindow = allChargingWindows.getFirst();
+
+        for (ChargingWindowResponse chargingWindow : allChargingWindows) {
+            if (chargingWindow.cleanEnergyPercentage() > bestChargingWindow.cleanEnergyPercentage()) {
+                bestChargingWindow = chargingWindow;
+            }
+        }
+
+        return bestChargingWindow;
+    }
+
+    public List<ChargingWindowResponse> calculateAllChargingWindows(int hours) {
         int chargingWindowSize = hours * INTERVALS_IN_HOUR;
         Instant from = clock.instant();
         Instant to = from.plus(FORECAST_HOURS, ChronoUnit.HOURS);
@@ -44,27 +59,22 @@ public class ChargingWindowService {
             throw new IllegalStateException("Not enough forecast data for a " + hours + " hour window");
         }
 
-        int bestWindowIndex = -1;
-        double bestCleanEnergyPercentage = -1d;
+        List<ChargingWindowResponse> allChargingWindows = new ArrayList<>();
+
         for (int i = 0; i <= cleanEnergyPercents.size() - chargingWindowSize; i++) {
             double chargingWindowCleanEnergy = 0d;
             for (int j = i; j < i + chargingWindowSize; j++) {
                 chargingWindowCleanEnergy += cleanEnergyPercents.get(j);
             }
+
             chargingWindowCleanEnergy /= chargingWindowSize;
-            if (chargingWindowCleanEnergy > bestCleanEnergyPercentage) {
-                bestWindowIndex = i;
-                bestCleanEnergyPercentage = chargingWindowCleanEnergy;
-            }
+            Instant startsAt = intervalGenerationMixes.get(i).from().toInstant();
+            Instant endsAt = intervalGenerationMixes.get(i + chargingWindowSize - 1).to().toInstant();
+
+            ChargingWindowResponse chargingWindowResponse = new ChargingWindowResponse(startsAt, endsAt, chargingWindowCleanEnergy);
+            allChargingWindows.add(chargingWindowResponse);
         }
 
-        Instant bestChargingWindowStartsAt = intervalGenerationMixes.get(bestWindowIndex).from().toInstant();
-        Instant bestChargingWindowEndsAt = intervalGenerationMixes.get(bestWindowIndex + chargingWindowSize - 1).to().toInstant();
-
-        return new ChargingWindowResponse(
-                bestChargingWindowStartsAt,
-                bestChargingWindowEndsAt,
-                bestCleanEnergyPercentage
-        );
+        return allChargingWindows;
     }
 }
