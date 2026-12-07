@@ -164,6 +164,48 @@ public class ChargingWindowServiceTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void shouldReturnEveryPossibleWindowForGivenHours() {
+        ChargingWindowService chargingWindowService = serviceAt("2026-12-07T10:00:00Z");
+        givenNesoReturns(intervalsWithWind("2026-12-07T10:00Z", 10, 20, 30, 40, 50));
+
+        List<ChargingWindowResponse> windows = chargingWindowService.calculateAllChargingWindows(1);
+
+        assertThat(windows).hasSize(4);
+    }
+
+    @Test
+    void shouldReturnSingleWindowWhenIntervalsExactlyFillIt() {
+        ChargingWindowService chargingWindowService = serviceAt("2026-12-07T10:00:00Z");
+        givenNesoReturns(intervalsWithWind("2026-12-07T10:00Z", 10, 20, 30, 40));
+
+        List<ChargingWindowResponse> windows = chargingWindowService.calculateAllChargingWindows(2);
+
+        assertThat(windows).hasSize(1);
+        assertThat(windows.getFirst().startsAt()).isEqualTo(Instant.parse("2026-12-07T10:00:00Z"));
+        assertThat(windows.getFirst().endsAt()).isEqualTo(Instant.parse("2026-12-07T12:00:00Z"));
+        assertThat(windows.getFirst().cleanEnergyPercentage()).isCloseTo(25.0, within(0.001));
+    }
+
+    @Test
+    void shouldCalculateEachWindowInChronologicalOrder() {
+        ChargingWindowService chargingWindowService = serviceAt("2026-12-07T10:00:00Z");
+        givenNesoReturns(intervalsWithWind("2026-12-07T10:00Z", 10, 20, 30, 40));
+
+        List<ChargingWindowResponse> windows = chargingWindowService.calculateAllChargingWindows(1);
+
+        assertThat(windows).extracting(ChargingWindowResponse::startsAt).containsExactly(
+                Instant.parse("2026-12-07T10:00:00Z"),
+                Instant.parse("2026-12-07T10:30:00Z"),
+                Instant.parse("2026-12-07T11:00:00Z"));
+        assertThat(windows).extracting(ChargingWindowResponse::endsAt).containsExactly(
+                Instant.parse("2026-12-07T11:00:00Z"),
+                Instant.parse("2026-12-07T11:30:00Z"),
+                Instant.parse("2026-12-07T12:00:00Z"));
+        assertThat(windows).extracting(ChargingWindowResponse::cleanEnergyPercentage)
+                .containsExactly(15.0, 25.0, 35.0);
+    }
+
     private ChargingWindowService serviceAt(String now) {
         Clock fixedClock = Clock.fixed(Instant.parse(now), ZoneOffset.UTC);
         return new ChargingWindowService(nesoClient, fixedClock);
