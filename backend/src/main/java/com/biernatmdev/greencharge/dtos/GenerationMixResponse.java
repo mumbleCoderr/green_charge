@@ -9,8 +9,8 @@ public record GenerationMixResponse(
 ) {
     public record DailyGenerationMix(
         LocalDate date,
-        List<DailyFuelGeneration> dailyGenerationMix,
-        double cleanEnergyPercentage,
+        List<DailyFuelGeneration> dailyFuelGenerations,
+        Double cleanEnergyPercentage,
         boolean isFullDay,
         Instant endsAt
     ){}

@@ -19,7 +19,7 @@ public class NesoClient {
 
     public NesoGenerationMixResponse getIntervalGenerationMix(Instant from, Instant to){
         return restClient.get()
-                .uri("/generation/{from}/{to}", from, to)
+                .uri("/generation/" + from + "/" + to)
                 .retrieve()
                 .body(NesoGenerationMixResponse.class);
     }
