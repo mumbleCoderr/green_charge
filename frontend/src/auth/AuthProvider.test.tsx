@@ -36,6 +36,18 @@ describe('AuthProvider', () => {
     expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
   })
 
+  it.each(['not-a-token', 'header.not-base64!.signature', `header.${btoa('{"sub":"1"}')}.signature`])(
+    'removes a malformed stored token "%s" instead of crashing',
+    (token) => {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token)
+
+      renderNavbar()
+
+      expect(screen.getByRole('link', { name: 'Log in' })).toBeInTheDocument()
+      expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
+    },
+  )
+
   it('shows the user as logged out when there is no stored token', () => {
     renderNavbar()
 
