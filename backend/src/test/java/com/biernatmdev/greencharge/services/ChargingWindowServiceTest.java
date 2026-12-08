@@ -5,6 +5,7 @@ import com.biernatmdev.greencharge.dtos.ChargingWindowResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.FuelGeneration;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.IntervalGenerationMix;
+import com.biernatmdev.greencharge.exceptions.ForecastUnavailableException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -142,7 +143,7 @@ public class ChargingWindowServiceTest {
         givenNesoReturns(intervalsWithWind("2026-12-07T10:00Z", 50, 50, 50));
 
         assertThatThrownBy(() -> chargingWindowService.calculateBestChargingWindow(2))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ForecastUnavailableException.class)
                 .hasMessageContaining("2 hour");
     }
 
@@ -152,7 +153,7 @@ public class ChargingWindowServiceTest {
         givenNesoReturns(intervalsWithWind("2026-12-07T09:00Z", 50, 50));
 
         assertThatThrownBy(() -> chargingWindowService.calculateBestChargingWindow(1))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(ForecastUnavailableException.class);
     }
 
     @Test
@@ -161,7 +162,7 @@ public class ChargingWindowServiceTest {
         givenNesoReturns(List.of());
 
         assertThatThrownBy(() -> chargingWindowService.calculateBestChargingWindow(1))
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(ForecastUnavailableException.class);
     }
 
     @Test
