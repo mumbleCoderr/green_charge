@@ -26,15 +26,30 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument()
   })
 
-  it('shows the email of a logged in user and logs them out', async () => {
+  it('links every tab to its section of the page', () => {
+    renderNavbar()
+
+    expect(screen.getByRole('link', { name: 'Energy mix' })).toHaveAttribute('href', '/#mix')
+    expect(screen.getByRole('link', { name: 'Charging window' })).toHaveAttribute('href', '/#window')
+    expect(screen.getByRole('link', { name: 'Chargers' })).toHaveAttribute('href', '/#chargers')
+    expect(screen.getByRole('link', { name: 'Make a reservation' })).toHaveAttribute('href', '/#book')
+  })
+
+  it('shows my reservations to a logged in user and logs them out', async () => {
     const auth = renderNavbar({ email: 'jan@test.com', isLoggedIn: true })
 
-    expect(screen.getByText('jan@test.com')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'My reservations' })).toHaveAttribute('href', '/#reservations')
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
 
     expect(auth.logOut).toHaveBeenCalledOnce()
+  })
+
+  it('hides my reservations from a guest', () => {
+    renderNavbar()
+
+    expect(screen.queryByRole('link', { name: 'My reservations' })).not.toBeInTheDocument()
   })
 
   it('opens the mobile menu and closes it after choosing a link', async () => {

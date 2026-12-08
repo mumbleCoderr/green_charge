@@ -1,14 +1,19 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import BackgroundStage from './components/BackgroundStage'
 import Navbar from './components/Navbar'
 import GenerationMixPage from './pages/GenerationMixPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 
 function App() {
+  const { pathname } = useLocation()
+  const isAuthPage = pathname === '/login' || pathname === '/register'
+
   return (
-    <div className="min-h-screen bg-cream text-gray-900">
+    <div className="min-h-screen">
+      <BackgroundStage scene={isAuthPage ? 'auth' : 'home'} />
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="relative z-[1] mx-auto max-w-5xl px-4 pt-32 pb-12">
         <Routes>
           <Route path="/" element={<GenerationMixPage />} />
           <Route path="/login" element={<LoginPage />} />

@@ -1,14 +1,340 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Arial Black", sans-serif;
 
+  --color-forest: #0b2a1d;
+  --color-deep: #04160d;
+  --color-signal: #c8ff4d;
+  --color-signal-hover: #d6ff73;
+  --color-danger: #ff8a7a;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Old palette, still used by the pages that are not redesigned yet. */
   --color-cream: #f8f4ea;
   --color-cream-dark: #ece4d2;
-
   --color-brand-50: #eef4ee;
   --color-brand-100: #d5e6d6;
   --color-brand-600: #3f7a55;
   --color-brand-700: #326346;
   --color-brand-800: #284f38;
+}
+
+:root {
+  --text-2: rgb(255 255 255 / 0.8);
+  --text-3: rgb(255 255 255 / 0.55);
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --glass: rgb(6 28 17 / 0.72);
+  --gutter: clamp(16px, 2.6vw, 40px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--color-deep);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Selected text is lime; on lime surfaces it flips to the dark forest colour. */
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-forest);
+  }
+
+  .on-signal ::selection,
+  .on-signal::selection {
+    background: var(--color-forest);
+    color: var(--color-signal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Background photos ---------- */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--color-deep);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity 1000ms var(--ease-in-out-strong),
+      transform 1800ms var(--ease-out-strong);
+  }
+
+  .scene.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .scene img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.15) brightness(0.72) contrast(1.08);
+  }
+
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(4 22 13 / 0.85) 0%, rgb(4 22 13 / 0.62) 45%, rgb(4 22 13 / 0.82) 100%);
+  }
+
+  .scene-home::after {
+    background:
+      linear-gradient(180deg, rgb(4 22 13 / 0.6) 0%, rgb(4 22 13 / 0.2) 18%, transparent 30%),
+      linear-gradient(0deg, rgb(4 22 13 / 0.85) 0%, rgb(4 22 13 / 0.35) 45%, rgb(4 22 13 / 0.1) 70%);
+  }
+
+  .scene-auth::after {
+    background: radial-gradient(60% 70% at 50% 50%, rgb(4 22 13 / 0.55), rgb(4 22 13 / 0.88));
+  }
+
+  /* ---------- Navbar ---------- */
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 84px;
+    padding: 0 var(--gutter);
+    transition:
+      background-color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .nav.scrolled {
+    background: rgb(4 22 13 / 0.72);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .logo-bolt {
+    height: 38px;
+    width: auto;
+    flex: none;
+    fill: var(--color-signal);
+  }
+
+  .nav-link {
+    padding: 8px 0;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: color 200ms ease;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: #fff;
+  }
+
+  .tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-signal);
+    opacity: 0;
+    transition:
+      transform 400ms var(--ease-out-strong),
+      width 400ms var(--ease-out-strong),
+      opacity 200ms ease;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      transform 140ms var(--ease-out-strong);
+  }
+
+  .icon-btn:hover {
+    background: var(--line);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 84px 0 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px var(--gutter) 32px;
+    background: rgb(4 22 13 / 0.96);
+    backdrop-filter: blur(20px);
+    animation: menu-in 250ms ease;
+  }
+
+  .mobile-link {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 900;
+    font-stretch: 118%;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Wide uppercase titles; the last word usually gets the lime accent. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+
+  .big-num {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel {
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(1.3);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-out-strong),
+      background-color 200ms ease,
+      color 200ms ease,
+      opacity 200ms ease;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-lg {
+    height: 56px;
+    padding: 0 28px;
+  }
+
+  .btn-signal {
+    background: var(--color-signal);
+    color: var(--color-forest);
+  }
+
+  .btn-signal:hover:not(:disabled) {
+    background: var(--color-signal-hover);
+  }
+
+  .btn-white {
+    background: #fff;
+    color: var(--color-forest);
+  }
+
+  .btn-white:hover {
+    background: var(--color-signal);
+  }
+
+  .btn-ghost {
+    color: #fff;
+  }
+
+  .btn-ghost:hover {
+    background: var(--line);
+  }
+
+  .btn-glass {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong);
+  }
+
+  .btn-glass:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
 }
