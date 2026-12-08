@@ -41,4 +41,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
             """)
     Optional<Reservation> findByIdAndUserIdWithCharger(@Param("reservationId") UUID reservationId,
                                                        @Param("userId") UUID userId);
+
+    @Query("""
+            SELECT r FROM Reservation r
+            WHERE r.charger.chargerId = :chargerId
+              AND r.status = :status
+              AND r.endsAt > :now
+            ORDER BY r.startsAt
+            """)
+    List<Reservation> findOccupiedByChargerId(@Param("chargerId") UUID chargerId,
+                                              @Param("status") ReservationStatus status,
+                                              @Param("now") Instant now);
 }
