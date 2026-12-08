@@ -81,7 +81,7 @@ public class ReservationService {
     }
 
     @Transactional()
-    public List<OccupiedReservationResponse> getOccupiedSlots(UUID chargerId) {
+    public List<OccupiedReservationResponse> getOccupiedReservations(UUID chargerId) {
         if (!chargerRepository.existsById(chargerId)) {
             throw new ChargerNotFoundException("Charger " + chargerId + " does not exist");
         }
