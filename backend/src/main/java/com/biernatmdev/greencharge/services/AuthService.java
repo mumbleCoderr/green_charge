@@ -7,7 +7,7 @@ import com.biernatmdev.greencharge.entities.User;
 import com.biernatmdev.greencharge.exceptions.EmailAlreadyUsedException;
 import com.biernatmdev.greencharge.exceptions.InvalidCredentialsException;
 import com.biernatmdev.greencharge.repositories.UserRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
