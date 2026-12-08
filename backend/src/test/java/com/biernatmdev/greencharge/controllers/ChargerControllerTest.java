@@ -2,6 +2,8 @@ package com.biernatmdev.greencharge.controllers;
 
 import com.biernatmdev.greencharge.config.SecurityConfig;
 import com.biernatmdev.greencharge.dtos.ChargerResponse;
+import com.biernatmdev.greencharge.dtos.OccupiedReservationResponse;
+import com.biernatmdev.greencharge.exceptions.ChargerNotFoundException;
 import com.biernatmdev.greencharge.services.ChargerService;
 import com.biernatmdev.greencharge.services.ReservationService;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -56,5 +59,29 @@ public class ChargerControllerTest {
         mockMvc.perform(get("/api/chargers"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void shouldReturnOccupiedReservationsWithoutToken() throws Exception {
+        UUID chargerId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+        given(reservationService.getOccupiedReservations(chargerId)).willReturn(List.of(
+                new OccupiedReservationResponse(Instant.parse("2026-12-10T14:00:00Z"), Instant.parse("2026-12-10T16:00:00Z"))));
+
+        mockMvc.perform(get("/api/chargers/" + chargerId + "/reservations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].startsAt").value("2026-12-10T14:00:00Z"))
+                .andExpect(jsonPath("$[0].endsAt").value("2026-12-10T16:00:00Z"))
+                .andExpect(jsonPath("$[0].reservationId").doesNotExist());
+    }
+
+    @Test
+    void shouldReturnNotFoundForOccupiedReservationsOfUnknownCharger() throws Exception {
+        UUID chargerId = UUID.fromString("99999999-9999-9999-9999-999999999999");
+        given(reservationService.getOccupiedReservations(chargerId))
+                .willThrow(new ChargerNotFoundException("Charger " + chargerId + " does not exist"));
+
+        mockMvc.perform(get("/api/chargers/" + chargerId + "/reservations"))
+                .andExpect(status().isNotFound());
     }
 }
