@@ -1,5 +1,6 @@
 package com.biernatmdev.greencharge.controllers;
 
+import com.biernatmdev.greencharge.config.SecurityConfig;
 import com.biernatmdev.greencharge.dtos.ChargingWindowResponse;
 import com.biernatmdev.greencharge.exceptions.ForecastUnavailableException;
 import com.biernatmdev.greencharge.services.ChargingWindowService;
@@ -8,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,7 +22,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(ChargingWindowController.class)
+@WebMvcTest(controllers = ChargingWindowController.class, properties = "jwt.secret=test-secret-that-is-at-least-32-bytes-long")
+@Import(SecurityConfig.class)
 public class ChargingWindowControllerTest {
 
     @Autowired
