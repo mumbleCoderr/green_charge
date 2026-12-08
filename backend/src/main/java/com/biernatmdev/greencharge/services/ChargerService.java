@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
+
 @Service
 @RequiredArgsConstructor
 public class ChargerService {
@@ -16,15 +18,7 @@ public class ChargerService {
     @Transactional
     public List<ChargerResponse> getAllChargers() {
         return chargerRepository.findAll().stream()
-                .map(charger -> new ChargerResponse(
-                        charger.getChargerId(),
-                        charger.getName(),
-                        charger.getCode(),
-                        charger.getAddress(),
-                        charger.getCity(),
-                        charger.getLatitude(),
-                        charger.getLongitude()
-                ))
+                .map(charger -> ChargerResponse.from(charger))
                 .toList();
     }
 }
