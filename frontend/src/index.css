@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #f8f4ea;
+  --color-cream-dark: #ece4d2;
+
+  --color-brand-50: #eef4ee;
+  --color-brand-100: #d5e6d6;
+  --color-brand-600: #3f7a55;
+  --color-brand-700: #326346;
+  --color-brand-800: #284f38;
+}

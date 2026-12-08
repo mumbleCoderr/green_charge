@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, TOKEN_STORAGE_KEY, apiFetch } from './client'
+
+function jsonResponse(body: unknown, status: number) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+describe('apiFetch', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sends the stored token in the Authorization header', async () => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'stored-token')
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse([], 200))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiFetch('/api/reservations')
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toContain('/api/reservations')
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer stored-token')
+  })
+
+  it('throws ApiError with status and detail from the ProblemDetail response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      jsonResponse({ status: 409, detail: 'Charger GC-LON-01 is already reserved at this time' }, 409)))
+
+    const request = apiFetch('/api/reservations')
+
+    await expect(request).rejects.toBeInstanceOf(ApiError)
+    await expect(request).rejects.toMatchObject({
+      status: 409,
+      message: 'Charger GC-LON-01 is already reserved at this time',
+    })
+  })
+})
