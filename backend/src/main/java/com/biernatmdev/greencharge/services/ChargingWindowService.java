@@ -4,6 +4,7 @@ import com.biernatmdev.greencharge.clients.NesoClient;
 import com.biernatmdev.greencharge.dtos.ChargingWindowResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.IntervalGenerationMix;
+import com.biernatmdev.greencharge.exceptions.ForecastUnavailableException;
 import com.biernatmdev.greencharge.models.CleanEnergyFuelName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -43,7 +44,7 @@ public class ChargingWindowService {
         NesoGenerationMixResponse nesoResponse = nesoClient.getIntervalGenerationMix(from, to);
 
         if (nesoResponse == null || nesoResponse.intervalGenerationMix() == null || nesoResponse.intervalGenerationMix().isEmpty()) {
-            throw new IllegalStateException("No data returned from NESO service");
+            throw new ForecastUnavailableException("No data returned from NESO service");
         }
 
         List<IntervalGenerationMix> intervalGenerationMixes = nesoResponse.intervalGenerationMix().stream()
@@ -56,7 +57,7 @@ public class ChargingWindowService {
                         .mapToDouble(fuel -> fuel.percentage()).sum()).toList();
 
         if (cleanEnergyPercents.size() < chargingWindowSize) {
-            throw new IllegalStateException("Not enough forecast data for a " + hours + " hour window");
+            throw new ForecastUnavailableException("Not enough forecast data for a " + hours + " hour window");
         }
 
         List<ChargingWindowResponse> allChargingWindows = new ArrayList<>();
