@@ -3,6 +3,7 @@ package com.biernatmdev.greencharge.controllers;
 import com.biernatmdev.greencharge.config.SecurityConfig;
 import com.biernatmdev.greencharge.dtos.ChargerResponse;
 import com.biernatmdev.greencharge.services.ChargerService;
+import com.biernatmdev.greencharge.services.ReservationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -27,6 +28,9 @@ public class ChargerControllerTest {
 
     @MockitoBean
     private ChargerService chargerService;
+
+    @MockitoBean
+    private ReservationService reservationService;
 
     @Test
     void shouldReturnChargersWithoutToken() throws Exception {
