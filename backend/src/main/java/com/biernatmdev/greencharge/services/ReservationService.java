@@ -1,6 +1,7 @@
 package com.biernatmdev.greencharge.services;
 
 import com.biernatmdev.greencharge.dtos.CreateReservationRequest;
+import com.biernatmdev.greencharge.dtos.OccupiedReservationResponse;
 import com.biernatmdev.greencharge.dtos.ReservationResponse;
 import com.biernatmdev.greencharge.dtos.UpdateReservationStatusRequest;
 import com.biernatmdev.greencharge.entities.Charger;
@@ -77,6 +78,17 @@ public class ReservationService {
         reservationRepository.save(reservation);
 
         return ReservationResponse.from(reservation);
+    }
+
+    @Transactional()
+    public List<OccupiedReservationResponse> getOccupiedReservations(UUID chargerId) {
+        if (!chargerRepository.existsById(chargerId)) {
+            throw new ChargerNotFoundException("Charger " + chargerId + " does not exist");
+        }
+
+        return reservationRepository.findOccupiedByChargerId(chargerId, ReservationStatus.ACTIVE, clock.instant()).stream()
+                .map(occupiedReservationResponse -> OccupiedReservationResponse.from(occupiedReservationResponse))
+                .toList();
     }
 
     private void validateStartsAt(Instant startsAt){

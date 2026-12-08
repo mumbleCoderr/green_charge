@@ -1,6 +1,7 @@
 package com.biernatmdev.greencharge.services;
 
 import com.biernatmdev.greencharge.dtos.CreateReservationRequest;
+import com.biernatmdev.greencharge.dtos.OccupiedReservationResponse;
 import com.biernatmdev.greencharge.dtos.ReservationResponse;
 import com.biernatmdev.greencharge.dtos.UpdateReservationStatusRequest;
 import com.biernatmdev.greencharge.entities.Charger;
@@ -203,6 +204,41 @@ public class ReservationServiceTest {
                 USER_ID, RESERVATION_ID, new UpdateReservationStatusRequest(ReservationStatus.CANCELLED)))
                 .isInstanceOf(InvalidReservationStatusChangeException.class)
                 .hasMessageContaining("already started");
+    }
+
+    @Test
+    void shouldReturnOccupiedReservationsOfCharger() {
+        given(chargerRepository.existsById(CHARGER_ID)).willReturn(true);
+        given(reservationRepository.findOccupiedByChargerId(CHARGER_ID, ReservationStatus.ACTIVE, NOW)).willReturn(List.of(
+                reservation(ReservationStatus.ACTIVE, Instant.parse("2026-12-10T14:00:00Z")),
+                reservation(ReservationStatus.ACTIVE, Instant.parse("2026-12-11T09:30:00Z"))));
+
+        List<OccupiedReservationResponse> occupied = reservationService.getOccupiedReservations(CHARGER_ID);
+
+        assertThat(occupied).extracting(OccupiedReservationResponse::startsAt).containsExactly(
+                Instant.parse("2026-12-10T14:00:00Z"),
+                Instant.parse("2026-12-11T09:30:00Z"));
+        assertThat(occupied).extracting(OccupiedReservationResponse::endsAt).containsExactly(
+                Instant.parse("2026-12-10T15:00:00Z"),
+                Instant.parse("2026-12-11T10:30:00Z"));
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenChargerHasNoOccupiedReservations() {
+        given(chargerRepository.existsById(CHARGER_ID)).willReturn(true);
+        given(reservationRepository.findOccupiedByChargerId(CHARGER_ID, ReservationStatus.ACTIVE, NOW)).willReturn(List.of());
+
+        assertThat(reservationService.getOccupiedReservations(CHARGER_ID)).isEmpty();
+    }
+
+    @Test
+    void shouldThrowWhenChargerOfOccupiedReservationsDoesNotExist() {
+        given(chargerRepository.existsById(CHARGER_ID)).willReturn(false);
+
+        assertThatThrownBy(() -> reservationService.getOccupiedReservations(CHARGER_ID))
+                .isInstanceOf(ChargerNotFoundException.class);
+
+        verifyNoInteractions(reservationRepository);
     }
 
     private static Charger charger() {
