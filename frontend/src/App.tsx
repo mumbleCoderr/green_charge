@@ -1,9 +1,14 @@
+import Navbar from './components/NavBar'
+
 function App() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <h1 className="text-3xl font-bold text-green-700">GreenCharge</h1>
+    <div className="min-h-screen bg-cream text-gray-900">
+      <Navbar />
+      <main className="max-w-5xl mx-auto px-4 py-6">
+        <p>Home – generation mix coming soon</p>
+      </main>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
