@@ -8,16 +8,23 @@ type TokenPayload = {
   exp: number
 }
 
-function decodeToken(token: string): TokenPayload {
-  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-  return JSON.parse(atob(payload))
+// Returns null for a malformed token (e.g. edited by hand in localStorage) instead of crashing the app.
+function decodeToken(token: string): TokenPayload | null {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const decoded = JSON.parse(atob(payload))
+    return typeof decoded.email === 'string' && typeof decoded.exp === 'number' ? decoded : null
+  } catch {
+    return null
+  }
 }
 
 function readValidToken(): string | null {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY)
   if (!token) return null
 
-  if (decodeToken(token).exp * 1000 <= Date.now()) {
+  const payload = decodeToken(token)
+  if (!payload || payload.exp * 1000 <= Date.now()) {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
     return null
   }
@@ -37,7 +44,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null)
   }
 
-  const email = token ? decodeToken(token).email : null
+  const email = token ? (decodeToken(token)?.email ?? null) : null
 
   return (
     <AuthContext.Provider value={{ email, isLoggedIn: token !== null, logIn, logOut }}>
