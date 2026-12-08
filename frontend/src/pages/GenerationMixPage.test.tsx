@@ -55,6 +55,31 @@ describe('GenerationMixPage', () => {
     expect(await screen.findByText('No forecast data yet')).toBeInTheDocument()
   })
 
+  it('shows a loading message while the forecast is being fetched', () => {
+    mockedGetGenerationMix.mockReturnValue(new Promise(() => {}))
+
+    render(<GenerationMixPage />)
+
+    expect(screen.getByText('Loading forecast...')).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+
+  it('labels the three days as Today, Tomorrow and the weekday', async () => {
+    mockedGetGenerationMix.mockResolvedValue({
+      dailyGenerationMixes: [
+        day('2026-12-08', 49.9, true, '2026-12-09T00:00:00Z'),
+        day('2026-12-09', 63.5, true, '2026-12-10T00:00:00Z'),
+        day('2026-12-10', 72.6, false, '2026-12-10T13:00:00Z'),
+      ],
+    })
+
+    render(<GenerationMixPage />)
+
+    const headings = await screen.findAllByRole('heading', { level: 2 })
+    expect(headings.map((heading) => heading.textContent)).toEqual(['Today', 'Tomorrow', 'Thursday'])
+    expect(screen.queryByText('Loading forecast...')).not.toBeInTheDocument()
+  })
+
   it('shows the error message when the forecast is unavailable', async () => {
     mockedGetGenerationMix.mockRejectedValue(new ApiError(503, 'Could not fetch generation mix from NESO service'))
 
