@@ -6,12 +6,18 @@ import { TOKEN_STORAGE_KEY } from '../api/client'
 import Navbar from '../components/Navbar'
 import { fakeToken, hoursFromNow } from '../test/fakeToken'
 import AuthProvider from './AuthProvider'
+import { useAuth } from './useAuth'
+
+function LoggedInEmail() {
+  return <p>{useAuth().email}</p>
+}
 
 function renderNavbar() {
   render(
     <MemoryRouter>
       <AuthProvider>
         <Navbar />
+        <LoggedInEmail />
       </AuthProvider>
     </MemoryRouter>,
   )
