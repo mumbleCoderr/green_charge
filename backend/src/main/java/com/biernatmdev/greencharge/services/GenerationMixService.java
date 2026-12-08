@@ -7,6 +7,7 @@ import com.biernatmdev.greencharge.dtos.GenerationMixResponse.DailyGenerationMix
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.FuelGeneration;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.IntervalGenerationMix;
+import com.biernatmdev.greencharge.exceptions.ForecastUnavailableException;
 import com.biernatmdev.greencharge.models.CleanEnergyFuelName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -35,7 +36,7 @@ public class GenerationMixService {
 
         NesoGenerationMixResponse nesoResponse = nesoClient.getIntervalGenerationMix(from, to);
         if (nesoResponse == null || nesoResponse.intervalGenerationMix() == null || nesoResponse.intervalGenerationMix().isEmpty()) {
-            throw new IllegalStateException("No data returned from NESO service");
+            throw new ForecastUnavailableException("No data returned from NESO service");
         }
 
         List<IntervalGenerationMix> intervalGenerationMixes = nesoResponse.intervalGenerationMix();

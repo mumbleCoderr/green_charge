@@ -6,6 +6,7 @@ import com.biernatmdev.greencharge.dtos.GenerationMixResponse.DailyGenerationMix
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.FuelGeneration;
 import com.biernatmdev.greencharge.dtos.NesoGenerationMixResponse.IntervalGenerationMix;
+import com.biernatmdev.greencharge.exceptions.ForecastUnavailableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -115,7 +116,7 @@ public class GenerationMixServiceTest {
         givenNesoReturns(List.of());
 
         assertThatThrownBy(generationMixService::getDailyGenerationMixes)
-                .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(ForecastUnavailableException.class);
     }
 
     @Test
