@@ -566,10 +566,12 @@
     color: rgb(11 42 29 / 0.7);
   }
 
+  /* Its own line under the station name, so long names never push it onto a broken line. */
   .station-code {
-    margin-left: 6px;
+    display: block;
+    margin-top: 4px;
     white-space: nowrap;
-    font: 900 18px/1 var(--font-display);
+    font: 900 16px/1.2 var(--font-display);
     font-stretch: 112%;
     letter-spacing: -0.01em;
     color: var(--color-signal);
@@ -581,11 +583,12 @@
   }
 
   /* The round arrow slides in on hover, on keyboard focus and on the picked station. */
+  /* Always takes its space, so showing it on hover never squeezes and rewraps the text. */
   .station-go {
     display: grid;
     place-items: center;
     flex: none;
-    width: 0;
+    width: 40px;
     height: 40px;
     border-radius: 999px;
     overflow: hidden;
@@ -594,8 +597,8 @@
     background: var(--color-signal);
     color: var(--color-forest);
     cursor: pointer;
+    pointer-events: none;
     transition:
-      width 300ms var(--ease-out-strong),
       opacity 200ms ease,
       transform 300ms var(--ease-out-strong),
       background-color 200ms ease,
@@ -605,8 +608,8 @@
   .station:hover .station-go,
   .station:focus-within .station-go,
   .station.selected .station-go {
-    width: 40px;
     opacity: 1;
+    pointer-events: auto;
     transform: none;
   }
 

@@ -42,9 +42,8 @@ function StationList({ chargers, selectedId, slideFrom, onSelect, onHover, onBoo
                     className={`station ${isSelected ? 'selected' : ''}`}
                   >
                     <button type="button" aria-pressed={isSelected} onClick={() => onSelect(charger)} className="station-text">
-                      <span className="station-name">
-                        {charger.name} <span className="station-code">{charger.code}</span>
-                      </span>
+                      <span className="station-name">{charger.name}</span>
+                      <span className="station-code">{charger.code}</span>
                       <span className="station-addr">{charger.address}</span>
                     </button>
                     <button type="button" aria-label={`Book ${charger.code}`} onClick={() => onBook(charger)} className="station-go">
