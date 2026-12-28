@@ -5,26 +5,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getChargers } from '../api/chargers'
 import { getChargingWindows } from '../api/chargingWindows'
 import { getGenerationMix } from '../api/generationMix'
-import { getOccupiedReservations } from '../api/reservations'
+import { getMyReservations, getOccupiedReservations } from '../api/reservations'
 import { AuthContext } from '../auth/authContext'
 import { chargers } from '../test/chargerData'
 import { lateEveningWindows } from '../test/chargingWindowData'
+import { NOW, myReservations } from '../test/reservationData'
 import { threeDays } from '../test/generationMixData'
 import HomePage from './HomePage'
 
 vi.mock('../api/generationMix', () => ({ getGenerationMix: vi.fn() }))
 vi.mock('../api/chargingWindows', () => ({ getChargingWindows: vi.fn() }))
 vi.mock('../api/chargers', () => ({ getChargers: vi.fn() }))
-vi.mock('../api/reservations', () => ({ getOccupiedReservations: vi.fn().mockResolvedValue([]), createReservation: vi.fn() }))
+vi.mock('../api/reservations', () => ({ getOccupiedReservations: vi.fn(), createReservation: vi.fn(), getMyReservations: vi.fn() }))
 const mockedGetGenerationMix = vi.mocked(getGenerationMix)
 const mockedGetChargingWindows = vi.mocked(getChargingWindows)
 const mockedGetChargers = vi.mocked(getChargers)
 const mockedGetOccupied = vi.mocked(getOccupiedReservations)
+const mockedGetMyReservations = vi.mocked(getMyReservations)
 
-function renderHome() {
+function renderHome(isLoggedIn = false) {
   render(
     <MemoryRouter>
-      <AuthContext.Provider value={{ email: null, isLoggedIn: false, logIn: vi.fn(), logOut: vi.fn() }}>
+      <AuthContext.Provider value={{ email: null, isLoggedIn, logIn: vi.fn(), logOut: vi.fn() }}>
         <HomePage onSectionChange={vi.fn()} />
       </AuthContext.Provider>
     </MemoryRouter>,
@@ -65,5 +67,30 @@ describe('HomePage', () => {
 
     expect(within(document.getElementById('chargers')!).getByRole('button', { pressed: true })).toHaveTextContent('GC-LIV-01')
     expect(within(document.getElementById('book')!).getByRole('heading', { name: 'Liverpool Charging Station' })).toBeInTheDocument()
+  })
+
+  it('shows my reservations only to a logged in driver', async () => {
+    mockedGetGenerationMix.mockResolvedValue({ dailyGenerationMixes: threeDays })
+    mockedGetMyReservations.mockResolvedValue(myReservations)
+
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+
+    renderHome(true)
+
+    const section = document.getElementById('reservations')!
+    expect(await within(section).findByRole('heading', { name: '8 pm – 10 pm' })).toBeInTheDocument()
+    expect(mockedGetMyReservations).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
+  it('hides my reservations from a guest', async () => {
+    mockedGetGenerationMix.mockResolvedValue({ dailyGenerationMixes: threeDays })
+
+    renderHome()
+
+    await screen.findByText('Cleanest day, Thursday')
+    expect(document.getElementById('reservations')).toBeNull()
+    expect(mockedGetMyReservations).not.toHaveBeenCalled()
   })
 })

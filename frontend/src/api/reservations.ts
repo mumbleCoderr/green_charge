@@ -8,3 +8,11 @@ export function getOccupiedReservations(chargerId: string) {
 export function createReservation(request: CreateReservationRequest) {
   return apiFetch<Reservation>('/api/reservations', { method: 'POST', body: JSON.stringify(request) })
 }
+
+export function getMyReservations() {
+  return apiFetch<Reservation[]>('/api/reservations')
+}
+
+export function cancelReservation(reservationId: string) {
+  return apiFetch<Reservation>(`/api/reservations/${reservationId}`, { method: 'PATCH', body: JSON.stringify({ status: 'CANCELLED' }) })
+}
