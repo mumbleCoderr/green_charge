@@ -1,0 +1,21 @@
+# Local PostgreSQL for development. The backend creates the tables and sample data itself (Flyway).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: greencharge-db
+    environment:
+      POSTGRES_DB: greencharge
+      POSTGRES_USER: greencharge
+      POSTGRES_PASSWORD: greencharge
+    ports:
+      - "5432:5432"
+    volumes:
+      - greencharge-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greencharge -d greencharge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  greencharge-data:
