@@ -353,4 +353,117 @@
   .btn-glass:hover {
     background: rgb(255 255 255 / 0.2);
   }
+
+  /* ---------- Segmented control ---------- */
+  .segmented {
+    position: relative;
+    display: inline-flex;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid var(--line);
+  }
+
+  .segmented button {
+    position: relative;
+    z-index: 1;
+    height: 42px;
+    min-width: 56px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: color 250ms ease;
+  }
+
+  .segmented button:hover {
+    color: #fff;
+  }
+
+  .segmented button.active {
+    color: var(--color-forest);
+  }
+
+  .segmented .thumb {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    border-radius: 999px;
+    background: var(--color-signal);
+    transition:
+      transform 350ms var(--ease-out-strong),
+      width 350ms var(--ease-out-strong);
+  }
+
+  .segmented.wide {
+    display: flex;
+    width: 100%;
+  }
+
+  .segmented.wide button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    height: 48px;
+    font-size: 15px;
+  }
+
+  @media (min-width: 640px) {
+    .segmented.wide button {
+      height: 56px;
+      font-size: 18px;
+    }
+  }
+
+  /* ---------- Charging window chart ---------- */
+  /* Bars grow from the bottom one after another when the section scrolls into view. */
+  .window-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: rgb(28 154 87 / 0.55);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition:
+      transform 900ms var(--ease-out-strong),
+      height 500ms var(--ease-out-strong),
+      background-color 200ms ease;
+  }
+
+  .drawn .window-bar {
+    transform: scaleY(1);
+  }
+
+  .window-bar:hover {
+    background: rgb(255 255 255 / 0.85);
+  }
+
+  .window-bar.in-best {
+    background: var(--color-signal);
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    z-index: 5;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--color-forest);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.5);
+    transform: translate(-50%, -100%) translateY(-10px);
+    animation: tooltip-in 150ms var(--ease-out-strong);
+  }
+
+  @keyframes tooltip-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-6px) scale(0.97);
+    }
+  }
 }
