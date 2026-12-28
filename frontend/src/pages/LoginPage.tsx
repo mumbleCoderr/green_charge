@@ -1,77 +1,99 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'
 import { useAuth } from '../auth/useAuth'
-import { EMAIL_PATTERN } from '../utils/validation'
-
-function validateLoginForm(email: string, password: string): string | null {
-  if (!EMAIL_PATTERN.test(email)) return 'Enter a valid email address'
-  if (!password) return 'Password is required'
-  return null
-}
+import AuthCard from '../components/AuthCard'
+import TextField from '../components/TextField'
+import type { LoginRequest } from '../types/auth'
+import { focusFirstInvalid } from '../utils/forms'
+import { validateLogin } from '../utils/validation'
 
 function LoginPage() {
   const { logIn } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const [form, setForm] = useState<LoginRequest>({ email: '', password: '' })
+  // Field errors show up after the first submit and then follow every keystroke.
+  const [wasSubmitted, setWasSubmitted] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const errors = wasSubmitted ? validateLogin(form) : {}
+
+  function updateField(field: keyof LoginRequest, value: string) {
+    setForm((current) => ({ ...current, [field]: value }))
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const validationError = validateLoginForm(email, password)
-    if (validationError) {
-      setError(validationError)
+    setWasSubmitted(true)
+    setServerError(null)
+    const validationErrors = validateLogin(form)
+    if (Object.keys(validationErrors).length > 0) {
+      focusFirstInvalid(formRef.current, validationErrors)
       return
     }
 
-    setError(null)
     setIsSubmitting(true)
     try {
-      logIn(await login({ email, password }))
-      navigate('/')
+      logIn(await login(form))
+      navigate('/#reservations')
     } catch (e) {
-      setError((e as Error).message)
+      setServerError((e as Error).message)
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-sm rounded-xl border border-cream-dark bg-white p-6 shadow-sm sm:mt-16">
-      <h1 className="mb-6 text-2xl font-bold text-brand-700">Log in</h1>
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <input
+    <AuthCard
+      title={
+        <>
+          Welcome
+          <br />
+          <span className="text-signal">back.</span>
+        </>
+      }
+      footer={
+        <>
+          New to GreenCharge?{' '}
+          <Link to="/register" className="link">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <TextField
+          label="Email"
+          name="email"
           type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-cream-dark px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+          autoComplete="email"
+          spellCheck={false}
+          placeholder="you@example.com"
+          value={form.email}
+          error={errors.email}
+          onChange={(value) => updateField('email', value)}
         />
-        <input
+        <TextField
+          label="Password"
+          name="password"
           type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-cream-dark px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+          autoComplete="current-password"
+          placeholder="Your password"
+          value={form.password}
+          error={errors.password}
+          onChange={(value) => updateField('password', value)}
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-brand-600 py-2 font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
-        >
-          {isSubmitting ? 'Logging in...' : 'Log in'}
+        <button type="submit" disabled={isSubmitting} className="btn btn-signal btn-lg mt-1 w-full">
+          {isSubmitting ? 'Logging in…' : 'Log in'}
         </button>
+        {serverError && (
+          <p role="alert" className="text-center text-sm font-medium text-danger">
+            {serverError}
+          </p>
+        )}
       </form>
-      <p className="mt-4 text-sm text-gray-600">
-        Don't have an account?{' '}
-        <Link to="/register" className="font-medium text-brand-700 transition-colors hover:text-brand-800">
-          Sign up
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }
 

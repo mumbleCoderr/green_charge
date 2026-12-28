@@ -30,15 +30,6 @@
       opacity: 0;
     }
   }
-
-  /* Old palette, still used by the pages that are not redesigned yet. */
-  --color-cream: #f8f4ea;
-  --color-cream-dark: #ece4d2;
-  --color-brand-50: #eef4ee;
-  --color-brand-100: #d5e6d6;
-  --color-brand-600: #3f7a55;
-  --color-brand-700: #326346;
-  --color-brand-800: #284f38;
 }
 
 :root {
@@ -354,6 +345,55 @@
 
   .btn-glass:hover {
     background: rgb(255 255 255 / 0.2);
+  }
+
+  /* ---------- Form fields ---------- */
+  .input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgb(255 255 255 / 0.06);
+    font-weight: 500;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .input::placeholder {
+    color: var(--text-3);
+  }
+
+  .input:hover {
+    border-color: rgb(255 255 255 / 0.32);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--color-signal);
+    background: rgb(255 255 255 / 0.09);
+    box-shadow: 0 0 0 4px rgb(200 255 77 / 0.15);
+  }
+
+  .input.invalid {
+    border-color: var(--color-danger);
+  }
+
+  .input.invalid:focus {
+    box-shadow: 0 0 0 4px rgb(255 138 122 / 0.15);
+  }
+
+  .link {
+    font-weight: 600;
+    color: var(--color-signal);
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    text-decoration: underline;
   }
 
   /* ---------- Segmented control ---------- */
