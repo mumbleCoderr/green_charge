@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPercentage, formatShortDate, formatUkTime } from './format'
+import { formatPercentage, formatShortDate, formatUkDay, formatUkTime } from './format'
 
 describe('formatPercentage', () => {
   it('rounds to one decimal place', () => {
@@ -30,5 +30,23 @@ describe('formatUkTime', () => {
 
   it('shows midnight as 12 am', () => {
     expect(formatUkTime('2026-12-10T00:00:00Z')).toBe('12 am')
+  })
+})
+
+describe('formatUkDay', () => {
+  it('shows the weekday, day and month in UK time', () => {
+    expect(formatUkDay('2026-12-10T02:00:00Z')).toBe('Thursday 10 Dec')
+  })
+
+  it('shows only the weekday with the weekday format', () => {
+    expect(formatUkDay('2026-12-10T02:00:00Z', 'weekday')).toBe('Thursday')
+  })
+
+  it('shows only the short weekday with the short format', () => {
+    expect(formatUkDay('2026-12-10T02:00:00Z', 'short')).toBe('Thu')
+  })
+
+  it('counts a late summer evening in UTC as the next day in the UK', () => {
+    expect(formatUkDay('2026-07-09T23:30:00Z', 'short')).toBe('Fri')
   })
 })
