@@ -22,8 +22,8 @@ function App() {
       <main className="relative z-[1]">
         <Routes>
           <Route path="/" element={<HomePage onSectionChange={setSection} />} />
-          <Route path="/login" element={<div className="mx-auto max-w-5xl px-4 pt-32 pb-12"><LoginPage /></div>} />
-          <Route path="/register" element={<div className="mx-auto max-w-5xl px-4 pt-32 pb-12"><RegisterPage /></div>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
         </Routes>
       </main>
     </div>

@@ -1,28 +1,23 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../api/auth'
 import { useAuth } from '../auth/useAuth'
+import AuthCard from '../components/AuthCard'
+import TextField from '../components/TextField'
 import type { RegisterRequest } from '../types/auth'
-import { EMAIL_PATTERN } from '../utils/validation'
-
-const inputClass =
-  'rounded-md border border-cream-dark px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100'
-
-function validateRegisterForm(form: RegisterRequest): string | null {
-  if (!form.firstName.trim()) return 'First name is required'
-  if (!form.lastName.trim()) return 'Last name is required'
-  if (!EMAIL_PATTERN.test(form.email)) return 'Enter a valid email address'
-  if (form.password.length < 8) return 'Password must be at least 8 characters'
-  if (form.password.length > 72) return 'Password must be at most 72 characters'
-  return null
-}
+import { focusFirstInvalid } from '../utils/forms'
+import { validateRegister } from '../utils/validation'
 
 function RegisterPage() {
   const { logIn } = useAuth()
   const navigate = useNavigate()
+  const formRef = useRef<HTMLFormElement>(null)
   const [form, setForm] = useState<RegisterRequest>({ firstName: '', lastName: '', email: '', password: '' })
-  const [error, setError] = useState<string | null>(null)
+  // Field errors show up after the first submit and then follow every keystroke.
+  const [wasSubmitted, setWasSubmitted] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const errors = wasSubmitted ? validateRegister(form) : {}
 
   function updateField(field: keyof RegisterRequest, value: string) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -30,76 +25,99 @@ function RegisterPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const validationError = validateRegisterForm(form)
-    if (validationError) {
-      setError(validationError)
+    setWasSubmitted(true)
+    setServerError(null)
+    const validationErrors = validateRegister(form)
+    if (Object.keys(validationErrors).length > 0) {
+      focusFirstInvalid(formRef.current, validationErrors)
       return
     }
 
-    setError(null)
     setIsSubmitting(true)
     try {
       logIn(await register(form))
-      navigate('/')
+      // A new driver starts by finding the cleanest time to charge.
+      navigate('/#window')
     } catch (e) {
-      setError((e as Error).message)
+      setServerError((e as Error).message)
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-sm rounded-xl border border-cream-dark bg-white p-6 shadow-sm sm:mt-16">
-      <h1 className="mb-6 text-2xl font-bold text-brand-700">Sign up</h1>
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <input
+    <AuthCard
+      title={
+        <>
+          Create
+          <br />
+          <span className="text-signal">account.</span>
+        </>
+      }
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" className="link">
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+          <TextField
+            label="First name"
+            name="firstName"
+            autoComplete="given-name"
             maxLength={128}
-            placeholder="First name"
+            placeholder="Jan"
             value={form.firstName}
-            onChange={(e) => updateField('firstName', e.target.value)}
-            className={`${inputClass} w-full`}
+            error={errors.firstName}
+            onChange={(value) => updateField('firstName', value)}
           />
-          <input
+          <TextField
+            label="Last name"
+            name="lastName"
+            autoComplete="family-name"
             maxLength={128}
-            placeholder="Last name"
+            placeholder="Kowalski"
             value={form.lastName}
-            onChange={(e) => updateField('lastName', e.target.value)}
-            className={`${inputClass} w-full`}
+            error={errors.lastName}
+            onChange={(value) => updateField('lastName', value)}
           />
         </div>
-        <input
+        <TextField
+          label="Email"
+          name="email"
           type="email"
+          autoComplete="email"
+          spellCheck={false}
           maxLength={128}
-          placeholder="Email"
+          placeholder="you@example.com"
           value={form.email}
-          onChange={(e) => updateField('email', e.target.value)}
-          className={inputClass}
+          error={errors.email}
+          onChange={(value) => updateField('email', value)}
         />
-        <input
+        <TextField
+          label="Password"
+          name="password"
           type="password"
-          maxLength={72}
-          placeholder="Password (min. 8 characters)"
+          autoComplete="new-password"
+          placeholder="At least 8 characters"
           value={form.password}
-          onChange={(e) => updateField('password', e.target.value)}
-          className={inputClass}
+          error={errors.password}
+          onChange={(value) => updateField('password', value)}
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-brand-600 py-2 font-medium text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
-        >
-          {isSubmitting ? 'Creating account...' : 'Create account'}
+        <button type="submit" disabled={isSubmitting} className="btn btn-signal btn-lg mt-1 w-full">
+          {isSubmitting ? 'Creating account…' : 'Create account'}
         </button>
+        {serverError && (
+          <p role="alert" className="text-center text-sm font-medium text-danger">
+            {serverError}
+          </p>
+        )}
       </form>
-      <p className="mt-4 text-sm text-gray-600">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-brand-700 transition-colors hover:text-brand-800">
-          Log in
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }
 
