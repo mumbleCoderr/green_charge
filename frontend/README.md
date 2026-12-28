@@ -1,75 +1,32 @@
-# React + TypeScript + Vite
+# GreenCharge frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React single-page app for GreenCharge. How to run the whole project (database, backend and this app) is described in
+the [main README](../README.md).
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command              | What it does                                      |
+| -------------------- | ------------------------------------------------- |
+| `npm install`        | Installs the dependencies                         |
+| `npm run dev`        | Starts the app on <http://localhost:5173>         |
+| `npm test`           | Runs the tests once (Vitest and Testing Library)  |
+| `npm run test:watch` | Runs the tests again after every change           |
+| `npm run lint`       | Checks the code with ESLint                       |
+| `npm run build`      | Type-checks and builds the app into `dist/`       |
 
-## React Compiler
+The address of the backend is set by `VITE_API_URL` in `.env.development`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How the app is built
 
-## Expanding the ESLint configuration
+The home page is one long page with a full-screen section per feature: hero, energy mix, charging window, chargers,
+booking and my reservations (the last one only for logged in drivers). The navbar tabs scroll to the sections, and an
+address like `/#chargers` opens the page at that section. Login and sign up are separate pages.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `src/api`: one function per backend endpoint, built on `apiFetch`, which adds the login token and turns error
+  responses into `ApiError`.
+- `src/hooks`: loading data for the sections, plus page behaviour (active section, reveal on scroll, current time).
+- `src/utils`: pure functions with their own tests, such as UK time and calendar days, booking overlaps, the best
+  charging window and form validation.
+- `src/index.css`: Tailwind and the shared component styles (panels, buttons, dropdowns, calendar, map).
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+All dates and times are handled in UK time (`Europe/London`), including the days when the clocks change.
