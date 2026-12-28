@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import ChargingWindowSection from '../components/ChargingWindowSection'
 import EnergyMixSection from '../components/EnergyMixSection'
 import Hero from '../components/Hero'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -25,6 +26,7 @@ function HomePage({ onSectionChange }: HomePageProps) {
     <>
       <Hero days={days} />
       <EnergyMixSection days={days} isLoading={isLoading} error={error} />
+      <ChargingWindowSection />
     </>
   )
 }
