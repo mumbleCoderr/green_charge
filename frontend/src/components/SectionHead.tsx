@@ -14,7 +14,7 @@ function SectionHead({ title, description, isVisible }: SectionHeadProps) {
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
       }`}
     >
-      <h2 className="display text-[clamp(36px,4.6vw,68px)]">{title}</h2>
+      <h2 className="display text-[clamp(26px,8.5vw,36px)] sm:text-[clamp(36px,4.6vw,68px)]">{title}</h2>
       <div className="text-lg text-[var(--text-2)]">{description}</div>
     </div>
   )

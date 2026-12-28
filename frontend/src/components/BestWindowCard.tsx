@@ -16,7 +16,7 @@ function BestWindowCard({ windows }: BestWindowCardProps) {
   const now = windows[0]
 
   return (
-    <article className="panel mt-4 grid items-center gap-5 border-[1.5px] border-signal bg-[linear-gradient(90deg,rgb(200_255_77/0.16),rgb(6_28_17/0.8)_60%)] p-6 shadow-[0_40px_100px_-40px_rgb(200_255_77/0.4)] sm:grid-cols-[1fr_auto] sm:gap-10 sm:px-8 sm:py-7 xl:grid-cols-[auto_auto_1fr_minmax(280px,360px)]">
+    <article className="panel mt-4 grid grid-cols-[minmax(0,1fr)] items-center gap-5 border-[1.5px] border-signal bg-[linear-gradient(90deg,rgb(200_255_77/0.16),rgb(6_28_17/0.8)_60%)] p-6 shadow-[0_40px_100px_-40px_rgb(200_255_77/0.4)] sm:grid-cols-[1fr_auto] sm:gap-10 sm:px-8 sm:py-7 xl:grid-cols-[auto_auto_1fr_minmax(280px,360px)]">
       <div>
         <span className="on-signal inline-flex h-[34px] items-center gap-2 rounded-full bg-signal px-3.5 text-sm font-semibold whitespace-nowrap text-forest">
           <svg className="size-3.5" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
@@ -24,7 +24,7 @@ function BestWindowCard({ windows }: BestWindowCardProps) {
           </svg>
           Best time to charge
         </span>
-        <p className="big-num mt-3.5 text-[clamp(36px,3.6vw,54px)] whitespace-nowrap">
+        <p className="big-num mt-3.5 text-[clamp(30px,9vw,40px)] sm:text-[clamp(36px,3.6vw,54px)] sm:whitespace-nowrap">
           {formatUkTime(best.startsAt)} – {formatUkTime(best.endsAt)}
         </p>
         <p className="mt-2 text-lg text-[var(--text-2)]">{formatUkDay(best.startsAt)}</p>
@@ -43,7 +43,7 @@ function BestWindowCard({ windows }: BestWindowCardProps) {
 
       <div className="sm:justify-self-end">
         <p className="text-sm text-[var(--text-2)]">Clean energy</p>
-        <p className="big-num text-[80px] text-signal">
+        <p className="big-num text-[64px] text-signal sm:text-[80px]">
           {best.cleanEnergyPercentage.toFixed(1)}
           <small className="text-[34px]">%</small>
         </p>

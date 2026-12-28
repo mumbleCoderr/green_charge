@@ -31,7 +31,7 @@ describe('ChargingWindowSection', () => {
     expect(screen.getByText('Loading charging windows…')).toBeInTheDocument()
     expect(await screen.findByText('Best time to charge')).toBeInTheDocument()
     expect(mockedGetChargingWindows).toHaveBeenCalledWith(3)
-    expect(screen.getByRole('radio', { checked: true })).toHaveTextContent('3 hours')
+    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('3 hours')
   })
 
   it('loads new windows when another charging time is picked', async () => {

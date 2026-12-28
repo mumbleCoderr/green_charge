@@ -82,81 +82,85 @@ function Navbar({ activeSection }: NavbarProps) {
   const tabClass = (id: SectionId) => `nav-link ${active === id ? 'active' : ''}`
 
   return (
-    <nav ref={navRef} aria-label="Main" className={`nav ${isScrolled ? 'scrolled' : ''}`}>
-      <div className="flex items-center gap-14">
-        <Link to="/" onClick={closeMenu} className="logo" aria-label="GreenCharge home">
-          <svg className="logo-bolt" viewBox="0 0 20 32" aria-hidden="true">
-            <path d="M13.2 0 0 18.4h7.6L5.4 32 20 12.6h-7.8L13.2 0Z" />
-          </svg>
-          <span>
-            Green<span className="text-signal">Charge</span>
-          </span>
-        </Link>
+    <>
+      <nav ref={navRef} aria-label="Main" className={`nav ${isScrolled ? 'scrolled' : ''}`}>
+        <div className="flex items-center gap-14">
+          <Link to="/" onClick={closeMenu} className="logo" aria-label="GreenCharge home">
+            <svg className="logo-bolt" viewBox="0 0 20 32" aria-hidden="true">
+              <path d="M13.2 0 0 18.4h7.6L5.4 32 20 12.6h-7.8L13.2 0Z" />
+            </svg>
+            <span>
+              Green<span className="text-signal">Charge</span>
+            </span>
+          </Link>
 
-        <div className="hidden gap-9 xl:flex">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.id}
-              to={`/#${tab.id}`}
-              onClick={() => goToSection(tab.id)}
-              ref={(el) => {
-                linkRefs.current[tab.id] = el
-              }}
-              className={tabClass(tab.id)}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <span ref={indicatorRef} className="tab-indicator hidden xl:block" />
-
-      <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-3 xl:flex">
-          {isLoggedIn ? (
-            <>
+          <div className="hidden gap-9 xl:flex">
+            {TABS.map((tab) => (
               <Link
-                to="/#reservations"
-                onClick={() => goToSection('reservations')}
+                key={tab.id}
+                to={`/#${tab.id}`}
+                onClick={() => goToSection(tab.id)}
                 ref={(el) => {
-                  linkRefs.current.reservations = el
+                  linkRefs.current[tab.id] = el
                 }}
-                className={`${tabClass('reservations')} mr-3`}
+                className={tabClass(tab.id)}
               >
-                My reservations
+                {tab.label}
               </Link>
-              <button type="button" onClick={handleLogOut} className="btn btn-ghost">
-                Log out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="btn btn-ghost">
-                Log in
-              </Link>
-              <Link to="/register" className="btn btn-white">
-                Sign up
-              </Link>
-            </>
-          )}
+            ))}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={isMenuOpen}
-          className="icon-btn xl:hidden"
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth={1.8}>
-            {isMenuOpen ? <path d="M4 4l10 10M14 4 4 14" /> : <path d="M2 5h14M2 9h14M2 13h14" />}
-          </svg>
-        </button>
-      </div>
+        <span ref={indicatorRef} className="tab-indicator hidden xl:block" />
 
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 xl:flex">
+            {isLoggedIn ? (
+              <>
+                <Link
+                  to="/#reservations"
+                  onClick={() => goToSection('reservations')}
+                  ref={(el) => {
+                    linkRefs.current.reservations = el
+                  }}
+                  className={`${tabClass('reservations')} mr-3`}
+                >
+                  My reservations
+                </Link>
+                <button type="button" onClick={handleLogOut} className="btn btn-ghost">
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost">
+                  Log in
+                </Link>
+                <Link to="/register" className="btn btn-white">
+                  Sign up
+                </Link>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+            className="icon-btn xl:hidden"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              {isMenuOpen ? <path d="M4 4l10 10M14 4 4 14" /> : <path d="M2 5h14M2 9h14M2 13h14" />}
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      {/* Outside the nav: its blur (backdrop-filter) would make this fixed menu only as tall as the bar. */}
       {isMenuOpen && (
-        <div className="mobile-menu xl:hidden">
+        <div id="mobile-menu" className="mobile-menu xl:hidden">
           {TABS.map((tab) => (
             <Link key={tab.id} to={`/#${tab.id}`} onClick={() => goToSection(tab.id)} className="mobile-link">
               {tab.label}
@@ -183,7 +187,7 @@ function Navbar({ activeSection }: NavbarProps) {
           )}
         </div>
       )}
-    </nav>
+    </>
   )
 }
 

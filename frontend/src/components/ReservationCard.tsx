@@ -53,9 +53,8 @@ function ReservationCard({ reservation, now, onCancel }: ReservationCardProps) {
       </div>
 
       <div className={`col-start-2 min-w-0 text-lg leading-[1.35] sm:col-start-auto ${isCancelled ? 'opacity-50' : ''}`}>
-        <p className="font-semibold">
-          {charger.name} <span className="station-code">{charger.code}</span>
-        </p>
+        <p className="font-semibold">{charger.name}</p>
+        <p className="station-code">{charger.code}</p>
         <p className="station-addr">
           {charger.address}, {charger.city}
         </p>
