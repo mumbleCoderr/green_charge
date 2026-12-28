@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { createReservation } from '../api/reservations'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { useChargingWindows } from '../hooks/useChargingWindows'
 import { useInView } from '../hooks/useInView'
+import { useNow } from '../hooks/useNow'
 import { useOccupiedReservations } from '../hooks/useOccupiedReservations'
 import type { Charger } from '../types/charger'
 import type { DailyGenerationMix } from '../types/generationMix'
@@ -18,13 +19,15 @@ import SectionHead from './SectionHead'
 import Toast from './Toast'
 
 const DEFAULT_HOURS = 3
-const MINUTE = 60 * 1000
 
 type BookingSectionProps = {
   chargers: Charger[]
   selectedChargerId: string | null
   days: DailyGenerationMix[]
+  // Goes up when my reservations change, e.g. after a cancellation frees a time.
+  reservationsVersion?: number
   onSelectCharger: (charger: Charger) => void
+  onReserved?: () => void
 }
 
 type Choice = {
@@ -36,17 +39,7 @@ type Choice = {
 const toIso = (instant: string) => new Date(instant).toISOString()
 const monthOf = (date: string): MonthView => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) - 1 })
 
-// Past start times drop out of the lists as the clock moves on.
-function useNow() {
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), MINUTE)
-    return () => clearInterval(timer)
-  }, [])
-  return now
-}
-
-function BookingSection({ chargers, selectedChargerId, days, onSelectCharger }: BookingSectionProps) {
+function BookingSection({ chargers, selectedChargerId, days, reservationsVersion = 0, onSelectCharger, onReserved }: BookingSectionProps) {
   const ref = useRef<HTMLElement>(null)
   const isVisible = useInView(ref)
   const { isLoggedIn } = useAuth()
@@ -62,7 +55,7 @@ function BookingSection({ chargers, selectedChargerId, days, onSelectCharger }: 
 
   const charger = chargers.find((item) => item.chargerId === selectedChargerId) ?? null
   const { windows } = useChargingWindows(hours)
-  const { occupied, reload } = useOccupiedReservations(charger?.chargerId ?? null)
+  const { occupied, reload } = useOccupiedReservations(charger?.chargerId ?? null, reservationsVersion)
   const today = ukDate(now)
   const best = findBestWindow(windows)
   const bestStartsAt = best ? toIso(best.startsAt) : null
@@ -98,6 +91,7 @@ function BookingSection({ chargers, selectedChargerId, days, onSelectCharger }: 
       setToast('Reservation confirmed')
       setChoice(null)
       reload()
+      onReserved?.()
       scrollToSection('reservations')
     } catch (e) {
       setError(e instanceof ApiError && e.status === 401 ? 'Your session has expired. Log in again to reserve.' : (e as Error).message)

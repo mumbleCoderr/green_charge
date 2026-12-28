@@ -7,8 +7,8 @@ type Loaded = {
   occupied: OccupiedReservation[]
 }
 
-// Booked times of the picked charger; reload() fetches them again after a new booking.
-export function useOccupiedReservations(chargerId: string | null) {
+// Booked times of the picked charger; reload() or a new refreshKey fetches them again.
+export function useOccupiedReservations(chargerId: string | null, refreshKey = 0) {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [version, setVersion] = useState(0)
 
@@ -22,7 +22,7 @@ export function useOccupiedReservations(chargerId: string | null) {
     return () => {
       isCurrent = false
     }
-  }, [chargerId, version])
+  }, [chargerId, version, refreshKey])
 
   const reload = useCallback(() => setVersion((value) => value + 1), [])
 
