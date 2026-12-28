@@ -1,6 +1,10 @@
 import SegmentedControl from './SegmentedControl'
 
-const CHARGING_HOURS = [1, 2, 3, 4, 5, 6].map((hours) => ({ value: hours, label: `${hours} ${hours === 1 ? 'hour' : 'hours'}` }))
+const CHARGING_HOURS = [1, 2, 3, 4, 5, 6].map((hours) => ({
+  value: hours,
+  label: `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+  shortLabel: `${hours} h`,
+}))
 
 type DurationPickerProps = {
   value: number

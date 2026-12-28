@@ -8,8 +8,9 @@ describe('DurationPicker', () => {
     render(<DurationPicker value={3} onChange={vi.fn()} />)
 
     const options = screen.getAllByRole('radio')
-    expect(options.map((option) => option.textContent)).toEqual(['1 hour', '2 hours', '3 hours', '4 hours', '5 hours', '6 hours'])
-    expect(screen.getByRole('radio', { checked: true })).toHaveTextContent('3 hours')
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual(['1 hour', '2 hours', '3 hours', '4 hours', '5 hours', '6 hours'])
+    expect(options[0]).toHaveTextContent('1 h')
+    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('3 hours')
   })
 
   it('reports the clicked charging time', async () => {

@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from 'react'
 
 type SegmentedControlProps<T extends string | number> = {
   label: string
-  options: { value: T; label: string }[]
+  // shortLabel replaces the label on phones, where the full one does not fit.
+  options: { value: T; label: string; shortLabel?: string }[]
   value: T
   onChange: (value: T) => void
   // Stretches the buttons over the whole width, like the charging time picker.
@@ -41,9 +42,17 @@ function SegmentedControl<T extends string | number>({ label, options, value, on
             buttonRefs.current.set(option.value, el)
           }}
           onClick={() => onChange(option.value)}
+          aria-label={option.shortLabel ? option.label : undefined}
           className={option.value === value ? 'active' : ''}
         >
-          {option.label}
+          {option.shortLabel ? (
+            <>
+              <span className="sm:hidden">{option.shortLabel}</span>
+              <span className="hidden sm:inline">{option.label}</span>
+            </>
+          ) : (
+            option.label
+          )}
         </button>
       ))}
     </div>
