@@ -10,6 +10,17 @@ export function formatShortDate(date: string) {
     .format(new Date(date))
 }
 
+const UK_DAY_FORMATS: Record<'date' | 'weekday' | 'short', Intl.DateTimeFormatOptions> = {
+  date: { weekday: 'long', day: 'numeric', month: 'short' },
+  weekday: { weekday: 'long' },
+  short: { weekday: 'short' },
+}
+
+// Day of an instant in UK local time: "Thursday 10 Dec", "Thursday" or "Thu".
+export function formatUkDay(instant: string, format: keyof typeof UK_DAY_FORMATS = 'date') {
+  return new Intl.DateTimeFormat('en-GB', { ...UK_DAY_FORMATS[format], timeZone: UK_TIME_ZONE }).format(new Date(instant))
+}
+
 // 12-hour clock without ":00" for full hours, e.g. "1 pm" or "1:30 pm".
 export function formatUkTime(instant: string) {
   const date = new Date(instant)
