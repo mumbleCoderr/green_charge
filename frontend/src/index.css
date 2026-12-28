@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* In the base layer, so the map styles further down can override it. */
+@import "leaflet/dist/leaflet.css" layer(base);
 
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -465,5 +467,201 @@
       opacity: 0;
       transform: translate(-50%, -100%) translateY(-6px) scale(0.97);
     }
+  }
+}
+
+@layer components {
+  /* ---------- Station list ---------- */
+  .station {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 18px;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .station:hover {
+    background: var(--line);
+  }
+
+  .station.selected {
+    background: var(--color-signal);
+    color: var(--color-forest);
+  }
+
+  .station ::selection {
+    background: var(--color-forest);
+    color: var(--color-signal);
+  }
+
+  .station-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-size: 18px;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .station-name {
+    display: block;
+    font-weight: 600;
+  }
+
+  .station-addr {
+    display: block;
+    margin-top: 2px;
+    font-weight: 500;
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 200ms ease;
+  }
+
+  .station.selected .station-addr {
+    color: rgb(11 42 29 / 0.7);
+  }
+
+  .station-code {
+    margin-left: 6px;
+    white-space: nowrap;
+    font: 900 18px/1 var(--font-display);
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    color: var(--color-signal);
+    transition: color 200ms ease;
+  }
+
+  .station.selected .station-code {
+    color: var(--color-forest);
+  }
+
+  /* The round arrow slides in on hover, on keyboard focus and on the picked station. */
+  .station-go {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 0;
+    height: 40px;
+    border-radius: 999px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(16px);
+    background: var(--color-signal);
+    color: var(--color-forest);
+    cursor: pointer;
+    transition:
+      width 300ms var(--ease-out-strong),
+      opacity 200ms ease,
+      transform 300ms var(--ease-out-strong),
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .station:hover .station-go,
+  .station:focus-within .station-go,
+  .station.selected .station-go {
+    width: 40px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .station.selected .station-go {
+    background: var(--color-forest);
+    color: var(--color-signal);
+  }
+
+  .slide-from-left {
+    animation: slide-from-left 380ms var(--ease-out-strong);
+  }
+
+  .slide-from-right {
+    animation: slide-from-right 380ms var(--ease-out-strong);
+  }
+
+  @keyframes slide-from-left {
+    from {
+      opacity: 0;
+      transform: translateX(-36px);
+    }
+  }
+
+  @keyframes slide-from-right {
+    from {
+      opacity: 0;
+      transform: translateX(36px);
+    }
+  }
+
+  /* ---------- Map ---------- */
+  .leaflet-container {
+    background: #0d1f16;
+    font-family: var(--font-sans);
+  }
+
+  .leaflet-tile-pane {
+    filter: sepia(0.5) hue-rotate(70deg) saturate(1.8) brightness(0.8);
+  }
+
+  .pin {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-signal);
+    border: 3px solid var(--color-deep);
+    box-shadow: 0 0 0 6px rgb(200 255 77 / 0.2);
+    transition:
+      transform 250ms var(--ease-out-strong),
+      box-shadow 250ms ease,
+      background-color 250ms ease;
+  }
+
+  .pin.focus {
+    transform: scale(1.5);
+    box-shadow: 0 0 0 10px rgb(200 255 77 / 0.25);
+  }
+
+  .pin.selected {
+    transform: scale(1.6);
+    background: #fff;
+    box-shadow: 0 0 0 10px rgb(200 255 77 / 0.35);
+  }
+
+  .gc-popup .leaflet-popup-content-wrapper {
+    background: #0a2116;
+    color: #fff;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .gc-popup .leaflet-popup-tip {
+    background: #0a2116;
+  }
+
+  .gc-popup .leaflet-popup-content {
+    margin: 22px;
+    width: 280px !important;
+    font: 500 15px var(--font-sans);
+    line-height: 1.5;
+  }
+
+  .gc-popup a.leaflet-popup-close-button {
+    top: 12px;
+    right: 12px;
+    color: var(--text-3);
+  }
+
+  .leaflet-control-attribution {
+    background: rgb(4 22 13 / 0.7) !important;
+    color: var(--text-3) !important;
+  }
+
+  .leaflet-control-attribution a {
+    color: var(--text-2) !important;
   }
 }
