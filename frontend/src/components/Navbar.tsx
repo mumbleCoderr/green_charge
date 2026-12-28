@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { scrollToSection } from '../utils/scroll'
 
 export type SectionId = 'mix' | 'window' | 'chargers' | 'book' | 'reservations'
 
@@ -67,6 +68,12 @@ function Navbar({ activeSection }: NavbarProps) {
     setIsMenuOpen(false)
   }
 
+  // On the home page a tab scrolls to its section; from another page the link opens the home page at that section.
+  function goToSection(id: SectionId) {
+    if (location.pathname === '/') scrollToSection(id)
+    closeMenu()
+  }
+
   function handleLogOut() {
     logOut()
     closeMenu()
@@ -91,6 +98,7 @@ function Navbar({ activeSection }: NavbarProps) {
             <Link
               key={tab.id}
               to={`/#${tab.id}`}
+              onClick={() => goToSection(tab.id)}
               ref={(el) => {
                 linkRefs.current[tab.id] = el
               }}
@@ -110,6 +118,7 @@ function Navbar({ activeSection }: NavbarProps) {
             <>
               <Link
                 to="/#reservations"
+                onClick={() => goToSection('reservations')}
                 ref={(el) => {
                   linkRefs.current.reservations = el
                 }}
@@ -149,13 +158,13 @@ function Navbar({ activeSection }: NavbarProps) {
       {isMenuOpen && (
         <div className="mobile-menu xl:hidden">
           {TABS.map((tab) => (
-            <Link key={tab.id} to={`/#${tab.id}`} onClick={closeMenu} className="mobile-link">
+            <Link key={tab.id} to={`/#${tab.id}`} onClick={() => goToSection(tab.id)} className="mobile-link">
               {tab.label}
             </Link>
           ))}
           {isLoggedIn ? (
             <>
-              <Link to="/#reservations" onClick={closeMenu} className="mobile-link">
+              <Link to="/#reservations" onClick={() => goToSection('reservations')} className="mobile-link">
                 My reservations
               </Link>
               <button type="button" onClick={handleLogOut} className="btn btn-glass btn-lg mt-3">
