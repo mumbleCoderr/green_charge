@@ -51,7 +51,7 @@ function ChargerPick({ chargers, charger, onChange, onPickOnMap }: ChargerPickPr
           </button>
         </div>
       ) : (
-        <button type="button" onClick={onPickOnMap} className="btn btn-signal btn-lg h-16 px-[34px] text-lg">
+        <button type="button" onClick={onPickOnMap} className="btn btn-signal btn-lg h-16 w-full px-6 sm:w-auto sm:px-[34px] sm:text-lg">
           Choose a charger on the map
           {ARROW}
         </button>
