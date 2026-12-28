@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import BookingSection from '../components/BookingSection'
 import ChargersSection from '../components/ChargersSection'
 import ChargingWindowSection from '../components/ChargingWindowSection'
 import EnergyMixSection from '../components/EnergyMixSection'
@@ -45,6 +46,12 @@ function HomePage({ onSectionChange }: HomePageProps) {
         selectedId={selectedChargerId}
         onSelect={(charger) => setSelectedChargerId(charger.chargerId)}
         onBook={bookCharger}
+      />
+      <BookingSection
+        chargers={chargers.chargers}
+        selectedChargerId={selectedChargerId}
+        days={days}
+        onSelectCharger={(charger) => setSelectedChargerId(charger.chargerId)}
       />
     </>
   )
